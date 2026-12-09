@@ -91,8 +91,8 @@ Name: Folder Grid
 Version: $VER
 Architecture: $APELIN_ARCHITECTURE
 Description: Custom Home Screen folder icon grid, N x N (Hello Folder layout replica).
-Maintainer: apelin
-Author: apelin
+Maintainer: mingzi88066 <mingzi88066@users.noreply.github.com>
+Author: mingzi88066
 Section: Tweaks
 Depends: mobilesubstrate (>= 0.9.5000), preferenceloader, firmware (>= 16.0)
 EOF
