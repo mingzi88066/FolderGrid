@@ -66,7 +66,7 @@
 			<key>label</key>
 			<string>桌面文件夹内图标大小</string>
 			<key>footerText</key>
-			<string>系统默认 13。图标大了放不下 N×N，就调小一点，或把间距调小。</string>
+			<string>系统默认 13。这里设了值就按它显示，会覆盖自动适配；4×4 放不下时把尺寸或间距调小。</string>
 		</dict>
 		<dict>
 			<key>cell</key>
@@ -128,13 +128,15 @@
 			<key>cell</key>
 			<string>PSGroupCell</string>
 			<key>label</key>
-			<string>减少浮动文件夹宽度</string>
+			<string>浮动文件夹宽度</string>
 			<key>footerText</key>
-			<string>单位是点，0 表示保持系统宽度（本机 400）。</string>
+			<string>单位是点。0 表示跟随系统（本机 400 点），其余值为实际宽度，可调小也可调大，最大 480 点。</string>
 		</dict>
 		<dict>
 			<key>cell</key>
 			<string>PSSliderCell</string>
+			<key>label</key>
+			<string>宽度</string>
 			<key>key</key>
 			<string>floatyWidth</string>
 			<key>default</key>
@@ -142,13 +144,13 @@
 			<key>min</key>
 			<integer>0</integer>
 			<key>max</key>
-			<integer>200</integer>
+			<integer>480</integer>
 			<key>isContinuous</key>
 			<true/>
 			<key>isSegmented</key>
 			<true/>
 			<key>segmentCount</key>
-			<real>200</real>
+			<real>480</real>
 			<key>showValue</key>
 			<true/>
 			<key>defaults</key>
@@ -162,11 +164,13 @@
 			<key>label</key>
 			<string>浮动文件夹高度</string>
 			<key>footerText</key>
-			<string>单位是点，0 表示保持系统高度（本机 400）。</string>
+			<string>单位是点。0 表示跟随系统（本机 400 点），其余值为实际高度，可调小也可调大，最大 900 点。</string>
 		</dict>
 		<dict>
 			<key>cell</key>
 			<string>PSSliderCell</string>
+			<key>label</key>
+			<string>高度</string>
 			<key>key</key>
 			<string>floatyHeight</string>
 			<key>default</key>
@@ -174,13 +178,13 @@
 			<key>min</key>
 			<integer>0</integer>
 			<key>max</key>
-			<integer>600</integer>
+			<integer>900</integer>
 			<key>isContinuous</key>
 			<true/>
 			<key>isSegmented</key>
 			<true/>
 			<key>segmentCount</key>
-			<real>600</real>
+			<real>450</real>
 			<key>showValue</key>
 			<true/>
 			<key>defaults</key>
@@ -200,7 +204,7 @@
 			<key>cell</key>
 			<string>PSSwitchCell</string>
 			<key>label</key>
-			<string>自动适配尺寸</string>
+			<string>自动适配尺寸（未设置大小时生效）</string>
 			<key>key</key>
 			<string>autoFit</string>
 			<key>default</key>

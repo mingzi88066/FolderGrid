@@ -173,6 +173,16 @@ static FGDim HookGridCellSize(id self, SEL _cmd)
 	if (!gPrefsRead) ReadPrefs();
 	if (!gEnabled) return real;
 
+	// A size set in the settings always wins; auto fit only fills in when none is
+	// set, so moving the size slider is never silently ignored.
+	if (gIconSize > 0) {
+		double out = gIconSize;
+		if (isfinite(out) && out > 0) {
+			Probe([NSString stringWithFormat:@"cell size %.2f (system %.2f)", out, real.width]);
+			return (FGDim){ out, out };
+		}
+	}
+
 	// Auto fit: keep the whole grid inside the box the stock 3×3 grid takes, so
 	// N×N is centred in the icon instead of overflowing its bottom and right.
 	// The box is measured from the unmodified values: 3 cells and 2 gaps.
@@ -197,7 +207,6 @@ static FGDim HookGridCellSize(id self, SEL _cmd)
 	Probe([NSString stringWithFormat:@"cell size %.2f (system %.2f)", gIconSize, real.width]);
 	return (FGDim){ gIconSize, gIconSize };
 }
-
 static FGDim HookGridCellSpacing(id self, SEL _cmd)
 {
 	FGDim real = origGridCellSpacing(self, _cmd);
@@ -217,11 +226,22 @@ static FGDim HookFloatySize(id self, SEL _cmd)
 	if (!gPrefsRead) ReadPrefs();
 	if (!gEnabled) return real;
 	FGDim out = real;
-	if (gFloatyWidth >= 0) {
-		out.width = real.width - gFloatyWidth;
-		if (out.width < 120) out.width = 120;
+	// 0 keeps the system size; any other value is the size itself, so it can be
+	// both smaller and larger than what the system uses.
+	if (gFloatyWidth > 0 && isfinite(gFloatyWidth)) {
+		double maxWidth = 480;
+		// Never wider than the screen: anything beyond it is clipped anyway.
+		CGRect screen = [UIScreen mainScreen].bounds;
+		if (screen.size.width > 0 && screen.size.width < maxWidth) maxWidth = screen.size.width;
+		out.width = gFloatyWidth;
+		if (out.width < 200) out.width = 200;
+		if (out.width > maxWidth) out.width = maxWidth;
 	}
-	if (gFloatyHeight > 0) out.height = gFloatyHeight;
+	if (gFloatyHeight > 0 && isfinite(gFloatyHeight)) {
+		out.height = gFloatyHeight;
+		if (out.height < 200) out.height = 200;
+		if (out.height > 900) out.height = 900;
+	}
 	if (out.width != real.width || out.height != real.height) {
 		Probe([NSString stringWithFormat:@"floaty %.0fx%.0f (system %.0fx%.0f)",
 			out.width, out.height, real.width, real.height]);
@@ -286,6 +306,11 @@ static void InstallHooks(void)
 		(IMP)HookGridCellSpacing, (IMP *)&origGridCellSpacing);
 	HookInstance("SBHFloatyFolderVisualConfiguration", "contentBackgroundSize",
 		(IMP)HookFloatySize, (IMP *)&origFloatySize);
+	if (gDebug) {
+		Probe([NSString stringWithFormat:@"hooks: cols=%d rows=%d size=%d spacing=%d floaty=%d flow=%d",
+			origCols != NULL, origRows != NULL, origGridCellSize != NULL,
+			origGridCellSpacing != NULL, origFloatySize != NULL, gFlowLayoutClass != NULL]);
+	}
 }
 
 __attribute__((constructor)) static void FolderGridInit(void)
@@ -305,6 +330,7 @@ __attribute__((constructor)) static void FolderGridInit(void)
 	}
 
 	InstallHooks();
+	ReadPrefs();
 
 	// SpringBoardHome finishes loading after this constructor, so try again.
 	dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1 * NSEC_PER_SEC)),
