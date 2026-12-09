@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "projectID": "081ff26e-bbb1-4a72-8aa6-1963fd6d9b47",
+  "kind": "workspace",
+  "buildSystem": "external",
+  "displayName": "键盘⌨️",
+  "autoName": false,
+  "external": {
+    "script": "apelin/build.sh",
+    "interpreter": "sh",
+    "arguments": []
+  }
+}
