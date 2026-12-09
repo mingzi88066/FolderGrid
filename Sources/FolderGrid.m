@@ -173,16 +173,6 @@ static FGDim HookGridCellSize(id self, SEL _cmd)
 	if (!gPrefsRead) ReadPrefs();
 	if (!gEnabled) return real;
 
-	// A size set in the settings always wins; auto fit only fills in when none is
-	// set, so moving the size slider is never silently ignored.
-	if (gIconSize > 0) {
-		double out = gIconSize;
-		if (isfinite(out) && out > 0) {
-			Probe([NSString stringWithFormat:@"cell size %.2f (system %.2f)", out, real.width]);
-			return (FGDim){ out, out };
-		}
-	}
-
 	// Auto fit: keep the whole grid inside the box the stock 3×3 grid takes, so
 	// N×N is centred in the icon instead of overflowing its bottom and right.
 	// The box is measured from the unmodified values: 3 cells and 2 gaps.
@@ -207,6 +197,7 @@ static FGDim HookGridCellSize(id self, SEL _cmd)
 	Probe([NSString stringWithFormat:@"cell size %.2f (system %.2f)", gIconSize, real.width]);
 	return (FGDim){ gIconSize, gIconSize };
 }
+
 static FGDim HookGridCellSpacing(id self, SEL _cmd)
 {
 	FGDim real = origGridCellSpacing(self, _cmd);
@@ -306,11 +297,6 @@ static void InstallHooks(void)
 		(IMP)HookGridCellSpacing, (IMP *)&origGridCellSpacing);
 	HookInstance("SBHFloatyFolderVisualConfiguration", "contentBackgroundSize",
 		(IMP)HookFloatySize, (IMP *)&origFloatySize);
-	if (gDebug) {
-		Probe([NSString stringWithFormat:@"hooks: cols=%d rows=%d size=%d spacing=%d floaty=%d flow=%d",
-			origCols != NULL, origRows != NULL, origGridCellSize != NULL,
-			origGridCellSpacing != NULL, origFloatySize != NULL, gFlowLayoutClass != NULL]);
-	}
 }
 
 __attribute__((constructor)) static void FolderGridInit(void)
@@ -330,7 +316,6 @@ __attribute__((constructor)) static void FolderGridInit(void)
 	}
 
 	InstallHooks();
-	ReadPrefs();
 
 	// SpringBoardHome finishes loading after this constructor, so try again.
 	dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1 * NSEC_PER_SEC)),

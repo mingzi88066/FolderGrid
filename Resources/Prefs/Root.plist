@@ -66,7 +66,7 @@
 			<key>label</key>
 			<string>桌面文件夹内图标大小</string>
 			<key>footerText</key>
-			<string>系统默认 13。这里设了值就按它显示，会覆盖自动适配；4×4 放不下时把尺寸或间距调小。</string>
+			<string>系统默认 13。开着「自动适配尺寸」时这一项不生效（按 N×N 自动算）；关掉自动适配后按这里的值显示。</string>
 		</dict>
 		<dict>
 			<key>cell</key>
@@ -130,7 +130,7 @@
 			<key>label</key>
 			<string>浮动文件夹宽度</string>
 			<key>footerText</key>
-			<string>单位是点。0 表示跟随系统（本机 400 点），其余值为实际宽度，可调小也可调大，最大 480 点。</string>
+			<string>单位是点。0 表示跟随系统（本机 400 点），其余值为实际宽度，可调小也可调大，最大到屏幕宽度。</string>
 		</dict>
 		<dict>
 			<key>cell</key>
@@ -204,7 +204,7 @@
 			<key>cell</key>
 			<string>PSSwitchCell</string>
 			<key>label</key>
-			<string>自动适配尺寸（未设置大小时生效）</string>
+			<string>自动适配尺寸</string>
 			<key>key</key>
 			<string>autoFit</string>
 			<key>default</key>
